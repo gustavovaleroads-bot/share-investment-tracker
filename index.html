@@ -46,10 +46,10 @@
             position: sticky;
             top: 0;
             z-index: 10;
-            background: rgba(247, 244, 240, 0.9);
+            background: rgba(29, 26, 22, 0.95);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid #302c22;
             padding: 12px 20px;
             display: flex;
             justify-content: space-between;
@@ -71,13 +71,13 @@
         .header-divider {
             width: 1px;
             height: 20px;
-            background: var(--border);
+            background: rgba(255, 255, 255, 0.15);
         }
 
         .header-page {
             font-size: 14px;
             font-weight: 500;
-            color: var(--text-secondary);
+            color: rgba(255, 255, 255, 0.6);
         }
 
         .header-right {
@@ -92,8 +92,8 @@
             gap: 6px;
             font-size: 11px;
             font-weight: 500;
-            color: var(--green);
-            background: var(--green-bg);
+            color: #4ade80;
+            background: rgba(74, 222, 128, 0.1);
             padding: 5px 10px;
             border-radius: 20px;
         }
@@ -112,9 +112,9 @@
         }
 
         .refresh-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
             width: 36px;
             height: 36px;
             border-radius: var(--radius-sm);
@@ -123,11 +123,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: var(--shadow-sm);
         }
 
         .refresh-btn:active { transform: scale(0.93); }
-        .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .refresh-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
         .refresh-btn.spinning svg { animation: spin 0.7s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
