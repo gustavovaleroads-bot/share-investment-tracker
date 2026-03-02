@@ -2,75 +2,95 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gelt - Investment Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Share - Investment Tracker</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         :root {
             --bg: #0f1117;
             --card-bg: #1a1d27;
             --card-border: #2a2d3a;
+            --card-hover: #222636;
             --text: #e4e4e7;
-            --text-muted: #8b8d97;
+            --text-muted: #71737e;
             --accent: #6366f1;
+            --accent-soft: rgba(99, 102, 241, 0.12);
             --green: #22c55e;
+            --green-soft: rgba(34, 197, 94, 0.12);
             --red: #ef4444;
+            --red-soft: rgba(239, 68, 68, 0.12);
             --yellow: #eab308;
             --blue: #3b82f6;
+            --blue-soft: rgba(59, 130, 246, 0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding: 0;
+            min-height: 100dvh;
+            overflow-x: hidden;
         }
 
+        /* ── Header ── */
         .header {
-            background: linear-gradient(135deg, #1a1d27 0%, #252836 100%);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(15, 17, 23, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--card-border);
-            padding: 24px 32px;
+            padding: 14px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
         }
 
-        .header-left { display: flex; align-items: center; gap: 16px; }
+        .header-left { display: flex; align-items: center; gap: 12px; }
 
         .logo {
-            width: 40px;
-            height: 40px;
-            background: var(--accent);
-            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent), #818cf8);
+            border-radius: var(--radius-sm);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 700;
-            font-size: 18px;
+            font-size: 16px;
             color: white;
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
         }
 
         .header h1 {
-            font-size: 20px;
+            font-size: 16px;
             font-weight: 600;
             letter-spacing: -0.3px;
+            line-height: 1.2;
         }
 
-        .header-right {
+        .header-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
             display: flex;
             align-items: center;
-            gap: 16px;
-            font-size: 13px;
-            color: var(--text-muted);
+            gap: 6px;
         }
 
         .status-dot {
-            width: 8px;
-            height: 8px;
+            width: 6px;
+            height: 6px;
             background: var(--green);
             border-radius: 50%;
             display: inline-block;
@@ -79,153 +99,220 @@
 
         @keyframes pulse {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
+            50% { opacity: 0.3; }
         }
 
         .refresh-btn {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            color: var(--text-muted);
-            padding: 6px 14px;
-            border-radius: 6px;
+            background: var(--accent-soft);
+            border: none;
+            color: var(--accent);
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
             cursor: pointer;
-            font-size: 13px;
+            font-size: 18px;
             transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
 
-        .refresh-btn:hover { border-color: var(--accent); color: var(--text); }
+        .refresh-btn:active { transform: scale(0.92); }
+        .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
 
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Container ── */
         .container {
-            max-width: 1200px;
+            max-width: 960px;
             margin: 0 auto;
-            padding: 32px 24px;
+            padding: 20px 16px 100px;
         }
 
-        /* Summary row */
-        .summary-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 32px;
+        /* ── Summary: horizontal scroll on mobile ── */
+        .section-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding-left: 2px;
         }
+
+        .summary-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+            margin: 0 -16px;
+            padding-left: 16px;
+            padding-right: 16px;
+            scrollbar-width: none;
+        }
+
+        .summary-scroll::-webkit-scrollbar { display: none; }
 
         .summary-card {
+            flex: 0 0 auto;
+            width: 155px;
             background: var(--card-bg);
             border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 20px;
+            border-radius: var(--radius);
+            padding: 16px;
+            scroll-snap-align: start;
         }
 
-        .summary-card .label {
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        .summary-card .s-label {
+            font-size: 11px;
             color: var(--text-muted);
             margin-bottom: 8px;
+            line-height: 1.3;
         }
 
-        .summary-card .value {
-            font-size: 28px;
+        .summary-card .s-value {
+            font-size: 22px;
             font-weight: 700;
             letter-spacing: -0.5px;
+            line-height: 1.1;
         }
 
-        .summary-card .subtext {
-            font-size: 12px;
+        .summary-card .s-sub {
+            font-size: 10px;
             color: var(--text-muted);
-            margin-top: 4px;
+            margin-top: 6px;
         }
 
-        .value-green { color: var(--green); }
-        .value-red { color: var(--red); }
-        .value-blue { color: var(--blue); }
-        .value-yellow { color: var(--yellow); }
-
-        /* Section title */
-        .section-title {
-            font-size: 14px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-muted);
-            margin-bottom: 16px;
-        }
-
-        /* Client cards */
-        .clients-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 20px;
-            margin-bottom: 32px;
-        }
+        /* ── Client cards: stacked, mobile-first ── */
+        .clients-section { margin-top: 28px; }
 
         .client-card {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 24px;
-            transition: border-color 0.2s;
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 12px;
+            transition: background 0.2s;
+            position: relative;
+            overflow: hidden;
         }
 
-        .client-card:hover { border-color: var(--accent); }
+        .client-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
 
-        .client-header {
+        .client-card:active { background: var(--card-hover); }
+
+        .client-top {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
+            align-items: flex-start;
+            margin-bottom: 16px;
         }
+
+        .client-info { display: flex; flex-direction: column; gap: 4px; }
 
         .client-name {
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 600;
-            letter-spacing: -0.3px;
+            letter-spacing: -0.2px;
         }
 
-        .client-badge {
+        .client-status {
             font-size: 11px;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
 
-        .badge-positive { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-        .badge-negative { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+        .status-indicator {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
 
+        /* Hero number: Disponible */
+        .client-hero {
+            text-align: right;
+        }
+
+        .hero-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 2px;
+        }
+
+        .hero-value {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1;
+        }
+
+        /* Metrics row */
         .client-metrics {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 20px;
+            display: flex;
+            gap: 0;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+            overflow: hidden;
         }
 
-        .metric .metric-label {
-            font-size: 11px;
+        .metric-item {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            position: relative;
+        }
+
+        .metric-item + .metric-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 1px;
+            background: var(--card-border);
+        }
+
+        .metric-item .m-label {
+            font-size: 10px;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.3px;
             margin-bottom: 4px;
         }
 
-        .metric .metric-value {
-            font-size: 16px;
+        .metric-item .m-value {
+            font-size: 15px;
             font-weight: 600;
         }
 
-        .progress-container {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 6px;
-            height: 8px;
+        /* Progress */
+        .progress-track {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 100px;
+            height: 6px;
             overflow: hidden;
         }
 
-        .progress-bar {
+        .progress-fill {
             height: 100%;
-            border-radius: 6px;
-            transition: width 0.8s ease;
+            border-radius: 100px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .progress-info {
+        .progress-label {
             display: flex;
             justify-content: space-between;
             margin-top: 8px;
@@ -233,114 +320,120 @@
             color: var(--text-muted);
         }
 
-        /* Loading & Error */
+        /* ── Loading & Error ── */
         .loading {
             text-align: center;
             padding: 60px 20px;
             color: var(--text-muted);
+            font-size: 14px;
         }
 
         .spinner {
-            width: 32px;
-            height: 32px;
-            border: 3px solid var(--card-border);
+            width: 28px;
+            height: 28px;
+            border: 2.5px solid var(--card-border);
             border-top-color: var(--accent);
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
-            margin: 0 auto 16px;
+            margin: 0 auto 14px;
         }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
 
         .error-msg {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            border-radius: 8px;
+            background: var(--red-soft);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: var(--radius);
             padding: 16px;
             color: var(--red);
-            font-size: 14px;
+            font-size: 13px;
             margin: 20px 0;
+            line-height: 1.5;
         }
 
+        /* ── Footer ── */
         .footer {
             text-align: center;
-            padding: 32px;
-            font-size: 12px;
+            padding: 24px 16px;
+            font-size: 11px;
             color: var(--text-muted);
-            border-top: 1px solid var(--card-border);
+            line-height: 1.6;
         }
 
-        /* Tablet */
-        @media (max-width: 768px) {
-            .header { padding: 16px 20px; flex-direction: column; align-items: flex-start; }
-            .header-right { width: 100%; justify-content: space-between; }
-            .container { padding: 20px 16px; }
-            .summary-row { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-            .clients-grid { grid-template-columns: 1fr; gap: 16px; }
-            .summary-card .value { font-size: 24px; }
+        .footer .update-time {
+            color: var(--text);
+            font-weight: 500;
         }
 
-        /* Mobile */
-        @media (max-width: 480px) {
-            .header h1 { font-size: 17px; }
-            .logo { width: 34px; height: 34px; font-size: 15px; }
-            .container { padding: 16px 12px; }
-            .summary-row { grid-template-columns: 1fr 1fr; gap: 10px; }
-            .summary-card { padding: 14px; }
-            .summary-card .label { font-size: 10px; }
-            .summary-card .value { font-size: 20px; }
-            .summary-card .subtext { font-size: 10px; }
-            .client-card { padding: 18px 16px; }
-            .client-name { font-size: 16px; }
-            .client-badge { font-size: 10px; padding: 3px 8px; }
-            .client-metrics { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-            .metric .metric-label { font-size: 9px; }
-            .metric .metric-value { font-size: 14px; }
-            .progress-info { font-size: 10px; }
-            .section-title { font-size: 12px; }
-            .footer { padding: 20px 12px; font-size: 11px; }
-            .refresh-btn { padding: 8px 16px; font-size: 12px; }
+        /* ── Color utility ── */
+        .c-green { color: var(--green); }
+        .c-red { color: var(--red); }
+        .c-blue { color: var(--blue); }
+        .c-yellow { color: var(--yellow); }
+
+        /* ── Desktop enhancements ── */
+        @media (min-width: 640px) {
+            .container { padding: 28px 24px 60px; }
+            .header { padding: 16px 28px; }
+            .header h1 { font-size: 18px; }
+
+            .summary-scroll {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                overflow: visible;
+                margin: 0;
+                padding: 0;
+            }
+
+            .summary-card { width: auto; }
+            .summary-card .s-value { font-size: 26px; }
+
+            .clients-list {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 14px;
+            }
+
+            .client-card { margin-bottom: 0; }
+            .client-card:hover { border-color: rgba(99, 102, 241, 0.4); }
         }
 
-        /* Small mobile */
-        @media (max-width: 360px) {
-            .summary-row { grid-template-columns: 1fr; }
-            .client-metrics { grid-template-columns: 1fr; gap: 10px; }
-            .metric { display: flex; justify-content: space-between; align-items: center; }
-            .metric .metric-label { margin-bottom: 0; }
+        @media (min-width: 960px) {
+            .summary-card .s-value { font-size: 30px; }
+            .hero-value { font-size: 30px; }
         }
     </style>
 </head>
 <body>
     <div class="header">
         <div class="header-left">
-            <div class="logo">G</div>
-            <h1>Gelt Investment Tracker</h1>
+            <div class="logo">S</div>
+            <div class="header-title">
+                <h1>Share Investment Tracker</h1>
+                <div class="header-subtitle">
+                    <span class="status-dot"></span> En vivo
+                </div>
+            </div>
         </div>
-        <div class="header-right">
-            <span><span class="status-dot"></span> Datos en vivo desde Google Sheets</span>
-            <button class="refresh-btn" onclick="loadAllData()">Actualizar</button>
-        </div>
+        <button class="refresh-btn" onclick="refreshData()" id="refreshBtn" aria-label="Actualizar datos">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        </button>
     </div>
 
     <div class="container">
         <div id="summary-section"></div>
-        <div class="section-title">Detalle por cliente</div>
-        <div id="clients-section" class="clients-grid">
+        <div id="clients-section" class="clients-section">
             <div class="loading">
                 <div class="spinner"></div>
-                Cargando datos desde Google Sheets...
+                Cargando datos...
             </div>
         </div>
     </div>
 
     <div class="footer">
-        Gelt Investment Tracker &mdash; Los datos se actualizan en tiempo real desde Google Sheets.
-        <br>Ultima actualizacion: <span id="last-update">--</span>
+        Share Investment Tracker<br>
+        Ultima actualizacion: <span class="update-time" id="last-update">--</span>
     </div>
 
     <script>
-        // Google Sheets configuration
         const SHEETS = [
             {
                 name: 'Sake & Alma',
@@ -364,17 +457,15 @@
 
         function parseSpanishNumber(str) {
             if (!str) return 0;
-            // Remove $ and spaces, handle negative
             let clean = str.replace(/\$/g, '').trim();
             let negative = clean.startsWith('-');
             if (negative) clean = clean.substring(1);
-            // Spanish format: 1.234,56 → 1234.56
             clean = clean.replace(/\./g, '').replace(',', '.');
             let num = parseFloat(clean);
             return negative ? -num : (isNaN(num) ? 0 : num);
         }
 
-        function formatCurrency(num) {
+        function fmt(num) {
             let negative = num < 0;
             let abs = Math.abs(num);
             let parts = abs.toFixed(2).split('.');
@@ -386,38 +477,32 @@
             const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&gid=${gid}`;
             const response = await fetch(url);
             const text = await response.text();
-            // Extract JSON from JSONP-like wrapper
             const jsonStr = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
-            if (!jsonStr) throw new Error('No se pudo parsear la respuesta de Google Sheets');
+            if (!jsonStr) throw new Error('No se pudo parsear la respuesta');
             const data = JSON.parse(jsonStr[1]);
-
-            if (data.status === 'error') {
-                throw new Error(data.errors?.[0]?.detailed_message || 'Error al cargar datos');
-            }
-
+            if (data.status === 'error') throw new Error(data.errors?.[0]?.detailed_message || 'Error');
             const cols = data.table.cols.map(c => c.label);
             const rows = data.table.rows.map(row =>
                 row.c.map(cell => cell ? (cell.f || cell.v || '') : '')
             );
-
             return { cols, rows };
         }
+
+        function colorClass(val) { return val >= 0 ? 'c-green' : 'c-red'; }
 
         async function loadAllData() {
             const clientsSection = document.getElementById('clients-section');
             const summarySection = document.getElementById('summary-section');
 
-            clientsSection.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando datos desde Google Sheets...</div>';
+            clientsSection.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando datos...</div>';
 
             try {
                 const results = await Promise.all(
                     SHEETS.map(async (sheet) => {
                         const data = await fetchSheetData(sheet.id, sheet.gid);
-                        // Find columns: Invertido, Pagado, Disponible
                         let invertido = 0, pagado = 0, disponible = 0;
                         if (data.rows.length > 0) {
                             const row = data.rows[0];
-                            // Try to map by column headers
                             data.cols.forEach((col, i) => {
                                 const label = col.toLowerCase().trim();
                                 const val = parseSpanishNumber(row[i]);
@@ -425,7 +510,6 @@
                                 else if (label.includes('pagado')) pagado = val;
                                 else if (label.includes('disponible')) disponible = val;
                             });
-                            // Fallback: if headers didn't match, use positional
                             if (invertido === 0 && pagado === 0 && disponible === 0) {
                                 invertido = parseSpanishNumber(row[0]);
                                 pagado = parseSpanishNumber(row[1]);
@@ -436,84 +520,89 @@
                     })
                 );
 
-                // Compute totals
                 const totalInvertido = results.reduce((s, r) => s + r.invertido, 0);
                 const totalPagado = results.reduce((s, r) => s + r.pagado, 0);
                 const totalDisponible = results.reduce((s, r) => s + r.disponible, 0);
-                const consumptionPct = totalPagado > 0 ? (totalInvertido / totalPagado * 100) : 0;
+                const pctTotal = totalPagado > 0 ? (totalInvertido / totalPagado * 100) : 0;
 
-                // Render summary
                 summarySection.innerHTML = `
-                    <div class="section-title">Resumen general</div>
-                    <div class="summary-row">
+                    <div class="section-label">Resumen</div>
+                    <div class="summary-scroll">
                         <div class="summary-card">
-                            <div class="label">Total pagado por clientes</div>
-                            <div class="value">${formatCurrency(totalPagado)}</div>
-                            <div class="subtext">Suma de los 3 clientes</div>
+                            <div class="s-label">Pagado</div>
+                            <div class="s-value">${fmt(totalPagado)}</div>
+                            <div class="s-sub">${results.length} clientes</div>
                         </div>
                         <div class="summary-card">
-                            <div class="label">Total invertido en ads</div>
-                            <div class="value value-blue">${formatCurrency(totalInvertido)}</div>
-                            <div class="subtext">${consumptionPct.toFixed(1)}% del presupuesto consumido</div>
+                            <div class="s-label">Invertido</div>
+                            <div class="s-value c-blue">${fmt(totalInvertido)}</div>
+                            <div class="s-sub">${pctTotal.toFixed(1)}% consumido</div>
                         </div>
                         <div class="summary-card">
-                            <div class="label">Total disponible</div>
-                            <div class="value ${totalDisponible >= 0 ? 'value-green' : 'value-red'}">${formatCurrency(totalDisponible)}</div>
-                            <div class="subtext">Presupuesto restante</div>
+                            <div class="s-label">Disponible</div>
+                            <div class="s-value ${colorClass(totalDisponible)}">${fmt(totalDisponible)}</div>
+                            <div class="s-sub">Restante</div>
                         </div>
                         <div class="summary-card">
-                            <div class="label">Clientes activos</div>
-                            <div class="value">${results.length}</div>
-                            <div class="subtext">Con inversion en curso</div>
+                            <div class="s-label">Clientes</div>
+                            <div class="s-value">${results.length}</div>
+                            <div class="s-sub">Activos</div>
                         </div>
                     </div>
                 `;
 
-                // Render client cards
-                clientsSection.innerHTML = results.map(client => {
-                    const pct = client.pagado > 0 ? (client.invertido / client.pagado * 100) : 0;
-                    const clampedPct = Math.min(Math.max(pct, 0), 100);
-                    let barColor = client.color;
-                    if (pct > 100) barColor = 'var(--red)';
-                    else if (pct > 85) barColor = 'var(--yellow)';
+                clientsSection.innerHTML = `
+                    <div class="section-label">Clientes</div>
+                    <div class="clients-list">
+                        ${results.map(c => {
+                            const pct = c.pagado > 0 ? (c.invertido / c.pagado * 100) : 0;
+                            const clamped = Math.min(Math.max(pct, 0), 100);
+                            let barColor = c.color;
+                            if (pct > 100) barColor = 'var(--red)';
+                            else if (pct > 85) barColor = 'var(--yellow)';
 
-                    const badgeClass = client.disponible >= 0 ? 'badge-positive' : 'badge-negative';
-                    const badgeText = client.disponible >= 0 ? 'En presupuesto' : 'Excedido';
+                            const statusColor = c.disponible >= 0 ? 'var(--green)' : 'var(--red)';
+                            const statusText = c.disponible >= 0 ? 'En presupuesto' : 'Presupuesto excedido';
 
-                    return `
-                        <div class="client-card" style="border-top: 3px solid ${client.color};">
-                            <div class="client-header">
-                                <div class="client-name">${client.name}</div>
-                                <span class="client-badge ${badgeClass}">${badgeText}</span>
-                            </div>
-                            <div class="client-metrics">
-                                <div class="metric">
-                                    <div class="metric-label">Pagado</div>
-                                    <div class="metric-value">${formatCurrency(client.pagado)}</div>
-                                </div>
-                                <div class="metric">
-                                    <div class="metric-label">Invertido</div>
-                                    <div class="metric-value" style="color: var(--blue);">${formatCurrency(client.invertido)}</div>
-                                </div>
-                                <div class="metric">
-                                    <div class="metric-label">Disponible</div>
-                                    <div class="metric-value" style="color: ${client.disponible >= 0 ? 'var(--green)' : 'var(--red)'};">
-                                        ${formatCurrency(client.disponible)}
+                            return `
+                                <div class="client-card" style="--card-accent: ${c.color};">
+                                    <style>.client-card[style*="${c.color}"]::before { background: ${c.color}; }</style>
+                                    <div class="client-top">
+                                        <div class="client-info">
+                                            <div class="client-name">${c.name}</div>
+                                            <div class="client-status" style="color: ${statusColor};">
+                                                <span class="status-indicator" style="background: ${statusColor};"></span>
+                                                ${statusText}
+                                            </div>
+                                        </div>
+                                        <div class="client-hero">
+                                            <div class="hero-label">Disponible</div>
+                                            <div class="hero-value ${colorClass(c.disponible)}">${fmt(c.disponible)}</div>
+                                        </div>
+                                    </div>
+                                    <div class="client-metrics">
+                                        <div class="metric-item">
+                                            <div class="m-label">Pagado</div>
+                                            <div class="m-value">${fmt(c.pagado)}</div>
+                                        </div>
+                                        <div class="metric-item">
+                                            <div class="m-label">Invertido</div>
+                                            <div class="m-value c-blue">${fmt(c.invertido)}</div>
+                                        </div>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: ${clamped}%; background: ${barColor};"></div>
+                                    </div>
+                                    <div class="progress-label">
+                                        <span>${pct.toFixed(1)}% consumido</span>
+                                        <span>${fmt(c.invertido)} / ${fmt(c.pagado)}</span>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="progress-container">
-                                <div class="progress-bar" style="width: ${clampedPct}%; background: ${barColor};"></div>
-                            </div>
-                            <div class="progress-info">
-                                <span>${pct.toFixed(1)}% consumido</span>
-                                <span>${formatCurrency(client.invertido)} de ${formatCurrency(client.pagado)}</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                            `;
+                        }).join('')}
+                    </div>
+                `;
 
-                // Update timestamp
                 const now = new Date();
                 document.getElementById('last-update').textContent =
                     now.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
@@ -523,16 +612,21 @@
                 clientsSection.innerHTML = `
                     <div class="error-msg">
                         Error al cargar datos: ${err.message}<br>
-                        <small>Verifica que los Google Sheets esten compartidos como "Cualquier persona con el enlace".</small>
+                        Verifica que los Google Sheets esten compartidos como "Cualquier persona con el enlace".
                     </div>
                 `;
             }
         }
 
-        // Initial load
-        loadAllData();
+        function refreshData() {
+            const btn = document.getElementById('refreshBtn');
+            btn.classList.add('spinning');
+            loadAllData().finally(() => {
+                setTimeout(() => btn.classList.remove('spinning'), 600);
+            });
+        }
 
-        // Auto-refresh every 5 minutes
+        loadAllData();
         setInterval(loadAllData, 5 * 60 * 1000);
     </script>
 </body>
